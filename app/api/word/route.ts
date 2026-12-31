@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import storyWordTable from "@/data/lexicon/story-words.en-GB.tsv";
 import { explainWordWithModel, modelWordFallbackEnabled } from "@/lib/ai/word-explainer";
 import { normaliseWord } from "@/lib/literacy/engine";
 import {
@@ -11,8 +12,11 @@ import {
 } from "@/lib/literacy/lexicon";
 import { lookupLocalLexicalWord } from "@/lib/literacy/local-lexical";
 import { lookupLexicalWord, type LexicalLookupBundle } from "@/lib/literacy/lexical-providers";
-import { analyseMorphology, withDetectedLemma, type MorphologyAnalysis } from "@/lib/literacy/morphology";
+import { analyseMorphology, contextPartOfSpeech, withDetectedLemma, type MorphologyAnalysis } from "@/lib/literacy/morphology";
 import { analyseWordSounds } from "@/lib/literacy/sound-map";
+import { findStoryWord, parseStoryWords } from "@/lib/literacy/story-words";
+
+const STORY_WORDS = parseStoryWords(storyWordTable);
 
 function sentenceFromContext(context: string, word: string) {
   const clean = context.replace(/\s+/g, " ").trim();
@@ -153,6 +157,52 @@ function corpusMetadata(
   };
 }
 
+/**
+ * Answer from Buddy's reviewed story words. Nothing leaves the server: no
+ * dictionary site and no model is asked about a word we have already written.
+ */
+function storyWordAnswer(word: string, context: string, analysis: MorphologyAnalysis) {
+  const match = findStoryWord(
+    STORY_WORDS,
+    word,
+    context,
+    analysis.candidates.map(({ lemma, form, reason }) => ({ lemma, form, reason })),
+    contextPartOfSpeech(word, context),
+  );
+  if (!match) return null;
+
+  const { sense, lemma, form } = match;
+  const partOfSpeech = normalisePartOfSpeech(sense.partOfSpeech);
+  const morphology = lemma === word
+    ? { ...analysis, lemma: word, form: null, confidence: "high" as const }
+    : withDetectedLemma(analysis, lemma, safeMorphologyPartOfSpeech(partOfSpeech), form);
+  const surface = lookupLocalLexicalWord(word, context, "surface", partOfSpeech);
+  const lemmaLookup = lemma === word ? null : lookupLocalLexicalWord(lemma, context, "lemma", partOfSpeech);
+  const soundGuide = analyseWordSounds(word, surface.pronunciation.syllables, surface.pronunciation.ipa);
+  const contextualExample = sentenceFromContext(context, word);
+
+  return {
+    word,
+    meaning: sense.definition,
+    example: contextualExample ?? sense.example,
+    alternateExample: contextualExample ? sense.example : null,
+    contextualExample,
+    partOfSpeech,
+    morphology: { lemma, form, label: morphologyLabel(morphology), confidence: "high" as const },
+    pronunciation: { ipa: soundGuide.ipa, syllables: soundGuide.syllables, audio: null },
+    soundGuide,
+    headword: lemma === word ? null : lemma,
+    possibleSpelling: null,
+    recognisedWord: true,
+    meaningCanBeRefined: false,
+    attribution: null,
+    corpus: { ...corpusMetadata(surface, lemmaLookup), storyWordHit: true },
+    explanation: { source: "buddy-curated", modelUsed: false, confidence: "high" as const },
+    source: "buddy-curated",
+    providers: [...new Set(["buddy-curated", ...surface.providers])],
+  };
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const word = normaliseWord(searchParams.get("word") ?? "");
@@ -165,6 +215,9 @@ export async function GET(request: Request) {
 
   try {
     let morphology = analyseMorphology(word, context);
+    const storyAnswer = storyWordAnswer(word, context, morphology);
+    if (storyAnswer) return NextResponse.json(storyAnswer);
+
     const localSurface = lookupLocalLexicalWord(word, context, "surface", morphology.partOfSpeech);
     let surface: LexicalLookupBundle;
     let prevalidatedLemmaLookup: LexicalLookupBundle | null = null;

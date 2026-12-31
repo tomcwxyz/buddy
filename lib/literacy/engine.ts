@@ -1,4 +1,5 @@
-import { analyseWordSounds } from "@/lib/literacy/sound-map";
+import wordClueTable from "@/data/lexicon/word-clues.en-GB.tsv";
+import { findWordClue, parseWordClues, type WordEvidence } from "@/lib/literacy/word-clues";
 
 export type HelpDepth = "tell" | "clue" | "together";
 
@@ -50,13 +51,13 @@ const CURATED: Record<string, Omit<WordSupport, "word" | "source">> = {
   },
   people: {
     chunks: ["peo", "ple"],
-    clue: "The first part is the surprising bit. Hearing the whole word first may help.",
+    clue: "The letters ‘eo’ make one ‘ee’ sound here.",
     meaning: "More than one person.",
     example: "Lots of people came to the park.",
   },
   planet: {
-    chunks: ["planet"],
-    clue: "Hear the whole word once, then look across the letters from left to right.",
+    chunks: ["plan", "et"],
+    clue: "You can see ‘plan’ at the start. Then add ‘et’.",
     meaning: "A large, round object in space that travels around a star. Earth is a planet.",
     example: "Mars is a planet that travels around the Sun.",
   },
@@ -68,13 +69,7 @@ const CURATED: Record<string, Omit<WordSupport, "word" | "source">> = {
   },
 };
 
-const PREFIXES = [
-  "under", "inter", "super", "trans", "over", "extra", "anti", "auto", "dis", "mis", "non", "pre", "pro", "re", "un",
-];
-
-const SUFFIXES = [
-  "ation", "ition", "tion", "sion", "ment", "ness", "less", "able", "ible", "fully", "ful", "ous", "ive", "ing", "est", "ers", "er", "ed", "ly",
-];
+const WORD_CLUES = parseWordClues(wordClueTable);
 
 export function normaliseWord(value: string) {
   return value
@@ -88,65 +83,24 @@ export function getCuratedWordSupport(input: string): WordSupport | null {
   return curated ? { word, ...curated, source: "curated" } : null;
 }
 
-function derivePatternSupport(word: string): Pick<WordSupport, "chunks" | "clue" | "source"> {
-  const prefix = PREFIXES.find((candidate) => word.startsWith(candidate) && word.length >= candidate.length + 3);
-  const suffix = SUFFIXES.find((candidate) => word.endsWith(candidate) && word.length >= candidate.length + 3);
-
-  if (prefix && suffix) {
-    return {
-      chunks: [word],
-      clue: `I can see ‘${prefix}’ at the start and ‘${suffix}’ at the end. Spot those first, then look at what is left.`,
-      source: "pattern",
-    };
-  }
-
-  if (prefix) {
-    return {
-      chunks: [word],
-      clue: `Spot ‘${prefix}’ at the start first. Then look at the rest of the word.`,
-      source: "pattern",
-    };
-  }
-
-  if (suffix) {
-    return {
-      chunks: [word],
-      clue: `Spot the ending ‘${suffix}’ first. Then look back at the rest of the word.`,
-      source: "pattern",
-    };
-  }
-
-  const sounds = analyseWordSounds(word);
-  const feature = sounds.features[0];
-  if (feature) {
-    return {
-      chunks: [word],
-      clue: `Look at ‘${feature.letters}’. It ${feature.note}. Then listen to how it fits into the whole word.`,
-      source: "pattern",
-    };
-  }
-
-  return {
-    chunks: [word],
-    clue: null,
-    source: "fallback",
-  };
-}
-
-export function getWordSupport(input: string): WordSupport {
+/**
+ * `evidence` is what a finished lookup knows about the word. Without it, Buddy
+ * only gives a clue for words in the reviewed table and their endings. Letters
+ * that happen to look like an ending (“ing” in “string”) are never a clue.
+ */
+export function getWordSupport(input: string, evidence?: WordEvidence): WordSupport {
   const word = normaliseWord(input);
   const curated = getCuratedWordSupport(word);
-
   if (curated) return curated;
 
-  const pattern = derivePatternSupport(word);
+  const found = findWordClue(WORD_CLUES, word, evidence);
   return {
     word,
-    chunks: pattern.chunks,
-    clue: pattern.clue,
+    chunks: found?.chunks ?? [word],
+    clue: found?.clue ?? null,
     meaning: null,
     example: null,
-    source: pattern.source,
+    source: found ? "pattern" : "fallback",
   };
 }
 
@@ -161,7 +115,7 @@ export function helpText(support: WordSupport, depth: HelpDepth, checkedMeaning?
     return support.clue ?? "Let's hear the word, then look carefully at how the letters and sounds fit together.";
   }
 
-  if (support.source === "curated" && support.chunks.length > 1) {
+  if (support.chunks.length > 1) {
     return `Let’s use chunks: ${support.chunks.join(" · ")}. Try each bit, then put them back together.`;
   }
 

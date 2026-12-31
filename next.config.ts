@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/help", destination: "/", permanent: false }];
   },
+  // Buddy's reviewed words are kept as plain tables that people can correct.
+  webpack(config) {
+    config.module.rules.push({ test: /\.tsv$/, type: "asset/source" });
+    return config;
+  },
   outputFileTracingIncludes: {
     "/api/word": [
       "./node_modules/britfone/**/*",

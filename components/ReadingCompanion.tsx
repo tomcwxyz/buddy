@@ -8,6 +8,7 @@ import { VoicePicker } from "@/components/VoicePicker";
 import { PressToTalk } from "@/components/PressToTalk";
 import { HelpDepthChoices, WordHelpSheet } from "@/components/WordHelpSheet";
 import { getWordSupport, helpText, type HelpDepth } from "@/lib/literacy/engine";
+import { evidenceFromLookup } from "@/lib/literacy/word-clues";
 import { recordLearningEvent } from "@/lib/learning/local-store";
 import {
   measureRegionInk,
@@ -225,15 +226,20 @@ export function ReadingCompanion() {
   );
 
   const support = useMemo(() => (selectedWord ? getWordSupport(selectedWord) : null), [selectedWord]);
+  // `support` starts the lookup, so the clue that uses the answer is kept apart.
+  const clueSupport = useMemo(
+    () => (support ? getWordSupport(support.word, evidenceFromLookup(lookup)) : null),
+    [support, lookup],
+  );
   const checkedMeaning = support?.meaning ?? lookup?.meaning ?? null;
   const checkedExample = support?.example ?? lookup?.alternateExample ?? lookup?.example ?? null;
   const lookupUnknown = lookupState === "ready" && lookup?.recognisedWord === false;
-  const currentHelp = support
+  const currentHelp = clueSupport
     ? lookupUnknown
       ? lookup?.possibleSpelling
         ? `I'm not sure I read that right. Could it be “${lookup.possibleSpelling}”?`
         : "I'm not sure I read that word correctly. You can tap it again, or ask Buddy to check the word anyway."
-      : voiceReply ?? helpText(support, helpDepth, lookup?.meaning)
+      : voiceReply ?? helpText(clueSupport, helpDepth, lookup?.meaning)
     : null;
 
   useEffect(() => {
@@ -1594,7 +1600,7 @@ export function ReadingCompanion() {
           <WordHelpSheet
             word={support.word}
             selectionKey={`${selectedOcrWordId ?? selectedSource}|${support.word}`}
-            chunks={support.chunks}
+            chunks={(clueSupport ?? support).chunks}
             kicker={
               lookupUnknown
                 ? "I might have misread this"

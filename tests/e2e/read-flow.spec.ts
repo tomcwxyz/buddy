@@ -122,3 +122,18 @@ test("Home only offers things that work", async ({ page }) => {
   await page.goto("/help");
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("a word on the page gets its story meaning and a clue that fits it", async ({ page }) => {
+  await showPrintedPage(page);
+  await takePhoto(page);
+
+  const word = page.getByRole("button", { name: /^Choose leaves/i });
+  await expect(word).toBeVisible({ timeout: 45_000 });
+  await word.click();
+
+  const sheet = page.locator(".word-sheet");
+  await sheet.getByRole("button", { name: "Give me a clue" }).click();
+  await expect(sheet.getByText("It means more than one ‘leaf’.")).toBeInViewport();
+  await sheet.getByRole("button", { name: "Tell me" }).click();
+  await expect(sheet.getByText("A flat, usually green part of a plant or tree.")).toBeInViewport();
+});

@@ -22,6 +22,21 @@ Pronunciation stays attached to the **printed form**. Meaning may come from a **
 - `lib/ai/word-explainer.ts` — optional simplification/disambiguation after lexical evidence has been resolved.
 - `lib/literacy/eval-cases.ts` + `/lab/words` — regression harness.
 
+## Story words and clues
+
+Buddy's own writing comes before every other source. It lives in two plain tables that can be read and corrected without touching code:
+
+- `data/lexicon/story-words.en-GB.tsv` — a short meaning and an example for each sense of a common story word. “Sentence hints” are extra words that suggest one sense over another, such as `elephant` for `trunk`.
+- `data/lexicon/word-clues.en-GB.tsv` — how a word breaks up, and a clue. In the parts column, `·` separates spoken beats, `+` joins two whole words, and `~` adds an ending or beginning to the word marked `*`. An empty clue is written from the parts.
+
+When a printed word, or the word it comes from, is in the first table, `/api/word` answers from that table alone. No dictionary site or model is asked. `lib/literacy/story-words.ts` chooses between senses using the sentence.
+
+A clue may only point at something that is really in the word. Buddy no longer guesses from letter patterns, so `ing` in `string` and `un` in `uncle` are never offered. Words outside the clue table get a clue only from a checked lookup: the word they come from, a reviewed sound, or the number of beats.
+
+`npm run test:story-words` checks both tables, including beats against Britfone, and runs ordinary sentences through the sense choice. It is part of the build.
+
+Known gap: words spelled the same but said differently (`wound`, `wind`, `tear`, `lead`) are not in the story table.
+
 ## Provider order
 
 No single source is treated as the whole word library.

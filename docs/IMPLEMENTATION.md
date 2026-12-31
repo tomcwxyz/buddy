@@ -13,6 +13,7 @@ Buddy treats visual language, verbal language, learning memory and multi-surface
 - `components/ReadingCompanion.tsx` — end-to-end reading interaction.
 - `lib/literacy/morphology.ts` — resolves common inflected printed forms into likely lemmas and grammatical forms.
 - `lib/literacy/britfone.ts` — lazy server-side index over the full Britfone 3.0.1 British pronunciation dictionary.
+- `lib/literacy/story-words.ts` and `word-clues.ts` — Buddy's reviewed story meanings and spelling clues, kept as tables in `data/lexicon`. They are used before every other source.
 - `lib/literacy/wordnet.ts` — local Princeton WordNet 3.1 semantic resolver using exact index lookup and byte-offset data reads.
 - `lib/literacy/local-corpus.ts` — reviewed `en-GB` lexical evidence plus British pronunciation resolution.
 - `lib/literacy/lexical-providers.ts` — local-first resolver with remote long-tail fallbacks.

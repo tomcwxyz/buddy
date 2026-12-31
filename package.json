@@ -6,7 +6,7 @@
     "predev": "npm run ocr:assets",
     "dev": "next dev",
     "prebuild": "npm run ocr:assets",
-    "build": "npm run test:ocr && npm run test:evidence && npm run test:sounds && npm run test:practice && next build",
+    "build": "npm run test:ocr && npm run test:evidence && npm run test:sounds && npm run test:story-words && npm run test:practice && next build",
     "start": "next start",
     "lint": "eslint .",
     "ocr:assets": "node scripts/prepare-ocr-assets.mjs",
@@ -14,6 +14,7 @@
     "test:ocr": "node scripts/test-ocr-confidence.mjs && node scripts/test-ocr-geometry.mjs && node scripts/test-ocr-fixtures.mjs",
     "test:sounds": "node scripts/test-sound-guidance.mjs",
     "lexicon:britfone": "node scripts/lexicon/import-britfone.mjs",
+    "test:story-words": "node scripts/test-story-words.mjs",
     "test:practice": "node scripts/test-practice-import.mjs",
     "test:e2e": "playwright test",
     "test:evidence": "node scripts/test-reading-evidence.mjs && node scripts/test-reading-gaps.mjs"
