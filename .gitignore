@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.vercel/
+.DS_Store
+
+# Browser tests
+test-results/
+playwright-report/
+
+# Copied from pinned packages by scripts/prepare-ocr-assets.mjs
+public/ocr/

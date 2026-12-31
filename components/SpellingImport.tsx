@@ -9,7 +9,7 @@ import {
   Plus,
   Trash,
 } from "@phosphor-icons/react";
-import { recognisePage } from "@/lib/ocr/browser-tesseract";
+import { OcrUnavailableError, recognisePage } from "@/lib/ocr/browser-tesseract";
 import { prepareUploadedImage, type PreparedUploadImage } from "@/lib/ocr/browser-upload";
 import {
   extractSpellingCandidates,
@@ -67,9 +67,11 @@ export function SpellingImport() {
       if (words.length === 0) {
         setMessage("I couldn't find a clear list. You can add the words yourself below.");
       }
-    } catch {
+    } catch (error) {
       setState("error");
-      setMessage("I couldn't read that photo clearly. Try another one, or add the words yourself.");
+      setMessage(error instanceof OcrUnavailableError
+        ? "Your photo is fine. I couldn't load what I need to read it. Check the internet and choose it again, or add the words yourself."
+        : "I couldn't read that photo clearly. Try another one, or add the words yourself.");
     }
   }
 

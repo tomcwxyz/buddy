@@ -43,18 +43,35 @@ export type OcrRegion = {
   height: number;
 };
 
+/** Buddy could not load what it needs to read. This says nothing about the photo. */
+export class OcrUnavailableError extends Error {
+  constructor(cause: unknown) {
+    super("ocr_unavailable", { cause });
+    this.name = "OcrUnavailableError";
+  }
+}
+
 let workerPromise: Promise<Worker> | null = null;
 
 async function getWorker() {
   if (!workerPromise) {
-    workerPromise = import("tesseract.js").then(async ({ createWorker, PSM }) => {
-      const worker = await createWorker("eng");
+    workerPromise = import("tesseract.js").then(async ({ createWorker, OEM, PSM }) => {
+      const assets = `${window.location.origin}${process.env.NEXT_PUBLIC_OCR_ASSETS}`;
+      const worker = await createWorker("eng", OEM.LSTM_ONLY, {
+        workerPath: `${assets}/worker.min.js`,
+        corePath: assets,
+        langPath: assets,
+      });
       await worker.setParameters({
         tessedit_pageseg_mode: PSM.AUTO,
         preserve_interword_spaces: "1",
         user_defined_dpi: "300",
       });
       return worker;
+    }).catch((error: unknown) => {
+      // Forget the failure so the next attempt can load the files again.
+      workerPromise = null;
+      throw new OcrUnavailableError(error);
     });
   }
   return workerPromise;

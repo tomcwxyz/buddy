@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Camera, Check, HandPointing, Pause, PencilSimple, Play, Scan, SpeakerHigh, TextAlignLeft, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Camera, HandPointing, Pause, Play, Scan, SpeakerHigh, TextAlignLeft, X } from "@phosphor-icons/react";
 import { BuddyPresence } from "@/components/BuddyPresence";
 import { ReadingBuddyCursor } from "@/components/ReadingBuddyCursor";
 import { VoicePicker } from "@/components/VoicePicker";
 import { PressToTalk } from "@/components/PressToTalk";
+import { HelpDepthChoices, WordHelpSheet } from "@/components/WordHelpSheet";
 import { getWordSupport, helpText, type HelpDepth } from "@/lib/literacy/engine";
 import { recordLearningEvent } from "@/lib/learning/local-store";
 import {
   measureRegionInk,
+  OcrUnavailableError,
   recognisePage,
   recogniseWordRegion,
   recogniseWordRegionEvidence,
@@ -49,7 +51,7 @@ import {
 import { useBuddySpeech } from "@/lib/speech/useBuddySpeech";
 
 type CameraState = "idle" | "starting" | "ready" | "error";
-type OcrState = "idle" | "reading" | "ready" | "error";
+type OcrState = "idle" | "reading" | "ready" | "error" | "unavailable";
 type BuddyState = "idle" | "listening" | "thinking" | "speaking";
 type WordSource = "ocr" | "demo";
 type LookupState = "idle" | "loading" | "ready" | "error";
@@ -104,12 +106,6 @@ type WordLookup = {
   recognisedWord?: boolean;
   meaningCanBeRefined?: boolean;
   source: string;
-};
-
-const helpLabels: Record<HelpDepth, string> = {
-  tell: "Tell me",
-  clue: "Give me a clue",
-  together: "Let's work it out",
 };
 
 function clamp(value: number, minimum: number, maximum: number) {
@@ -653,9 +649,6 @@ export function ReadingCompanion() {
     const video = videoRef.current;
     if (!video || !video.videoWidth || !video.videoHeight) return;
 
-    const gapRunId = ++gapRunRef.current;
-    setGapReviews([]);
-
     const maxLongEdge = 2800;
     const scale = Math.min(1, maxLongEdge / Math.max(video.videoWidth, video.videoHeight));
     const width = Math.max(1, Math.round(video.videoWidth * scale));
@@ -669,8 +662,15 @@ export function ReadingCompanion() {
     context.drawImage(video, 0, 0, width, height);
     const image = canvas.toDataURL("image/jpeg", 0.95);
     const ocrImage = makeOcrImage(canvas);
-    setCapturedPage({ image, ocrImage, width, height });
+    const page = { image, ocrImage, width, height };
+    setCapturedPage(page);
     stopCamera();
+    await readCapturedPage(page);
+  }
+
+  async function readCapturedPage({ image, ocrImage, width, height }: CapturedPage) {
+    const gapRunId = ++gapRunRef.current;
+    setGapReviews([]);
     setOcrState("reading");
     setBuddyState("thinking");
 
@@ -717,8 +717,8 @@ export function ReadingCompanion() {
         resolvedPage.sentences,
         gapRunId,
       );
-    } catch {
-      setOcrState("error");
+    } catch (error) {
+      setOcrState(error instanceof OcrUnavailableError ? "unavailable" : "error");
     } finally {
       setBuddyState("idle");
     }
@@ -1256,7 +1256,7 @@ export function ReadingCompanion() {
                 <button
                   key={word.id}
                   type="button"
-                  className={`ocr-word${activeSentence?.wordIds.includes(word.id) ? " in-active-sentence" : ""}`}
+                  className={`ocr-word${activeSentence?.wordIds.includes(word.id) ? " in-active-sentence" : ""}${word.id === selectedOcrWordId ? " selected" : ""}`}
                   style={{
                     left: `${(word.bbox.x0 / capturedPage.width) * 100}%`,
                     top: `${(word.bbox.y0 / capturedPage.height) * 100}%`,
@@ -1292,6 +1292,15 @@ export function ReadingCompanion() {
               {ocrState === "error" && (
                 <div className="ocr-status">
                   <span>I couldn't find the words clearly. Try another photo, or use the sample below.</span>
+                </div>
+              )}
+
+              {ocrState === "unavailable" && (
+                <div className="ocr-status" role="alert" onClick={(event) => event.stopPropagation()}>
+                  <span>Your photo is fine. I couldn't load what I need to read it. Check the internet, then try again.</span>
+                  <button type="button" className="tactile-button dark" onClick={() => void readCapturedPage(capturedPage)}>
+                    Try again
+                  </button>
                 </div>
               )}
 
@@ -1571,112 +1580,56 @@ export function ReadingCompanion() {
           onPreview={speech.preview}
         />
 
-        <section className="help-depth" aria-labelledby="help-depth-title">
-          <div className="section-heading">
-            <span>What would help?</span>
-            <strong id="help-depth-title">You choose.</strong>
-          </div>
-          <div className="depth-control" role="group" aria-label="Choose how Buddy helps">
-            {(Object.keys(helpLabels) as HelpDepth[]).map((depth) => (
-              <button
-                key={depth}
-                type="button"
-                className={helpDepth === depth ? "active" : ""}
-                onClick={() => changeHelpDepth(depth)}
-                disabled={lookupUnknown}
-              >
-                {helpLabels[depth]}
-              </button>
-            ))}
-          </div>
-        </section>
+        {!support && (
+          <section className="help-depth" aria-labelledby="help-depth-title">
+            <div className="section-heading">
+              <span>What would help?</span>
+              <strong id="help-depth-title">You choose.</strong>
+            </div>
+            <HelpDepthChoices value={helpDepth} onChange={changeHelpDepth} />
+          </section>
+        )}
 
         {support ? (
-          <section className={`selected-word-card${lookupUnknown ? " word-uncertain" : ""}`} aria-live="polite">
-            <div className="selected-word-heading">
-              <div>
-                <span className="selected-kicker">{
-                  lookupUnknown
-                    ? "I might have misread this"
-                    : selectedOcrWord?.resolvedBy === "reader-corrected"
-                      ? "I remember this one"
-                      : "This one?"
-                }</span>
-                <h2>{support.word}</h2>
-              </div>
-              {selectedSource === "ocr" && selectedOcrWordId && (
-                <button type="button" className="word-correct-button" onClick={openCorrection}>
-                  <PencilSimple size={17} /> Not right?
-                </button>
-              )}
-            </div>
-            {!lookupUnknown && lookup?.partOfSpeech && <span className="word-kind">{lookup.partOfSpeech}</span>}
+          <WordHelpSheet
+            word={support.word}
+            selectionKey={`${selectedOcrWordId ?? selectedSource}|${support.word}`}
+            chunks={support.chunks}
+            kicker={
+              lookupUnknown
+                ? "I might have misread this"
+                : selectedOcrWord?.resolvedBy === "reader-corrected"
+                  ? "I remember this one"
+                  : null
+            }
+            help={currentHelp}
+            loading={lookupState === "loading"}
+            uncertain={lookupUnknown}
+            possibleSpelling={lookup?.possibleSpelling ?? null}
+            helpDepth={helpDepth}
+            onHelpDepthChange={changeHelpDepth}
+            onSay={speakWord}
+            onDone={moveOn}
+            onRetry={retrySelection}
+            onCheckAnyway={() => void explainMeaning()}
+            onAcceptSpelling={(spelling) => {
+              if (selectedOcrWordId) commitCorrection(spelling);
+              else chooseWord(spelling, selectedSource, selectedContext ?? undefined);
+            }}
+            correction={selectedSource === "ocr" && selectedOcrWordId ? {
+              open: correctionOpen,
+              draft: correctionDraft,
+              note: readingMemoryMode === "device"
+                ? "Buddy can use this correction again in this book on this device."
+                : "Buddy will use this correction for this reading session.",
+              onOpen: openCorrection,
+              onDraftChange: setCorrectionDraft,
+              onSubmit: () => commitCorrection(),
+            } : null}
+          >
+            {lookup?.partOfSpeech && <span className="word-kind">{lookup.partOfSpeech}</span>}
 
-            {correctionOpen && selectedOcrWordId && (
-              <form
-                className="reader-correction-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  commitCorrection();
-                }}
-              >
-                <label htmlFor="buddy-word-correction">What does the book say?</label>
-                <div>
-                  <input
-                    id="buddy-word-correction"
-                    value={correctionDraft}
-                    onChange={(event) => setCorrectionDraft(event.target.value)}
-                    autoCapitalize="sentences"
-                    autoComplete="off"
-                    spellCheck
-                    autoFocus
-                  />
-                  <button
-                    type="submit"
-                    className="round-control compact"
-                    disabled={!correctionDraft.trim() || correctionDraft.trim() === selectedWord}
-                    aria-label="Use corrected word"
-                  >
-                    <Check size={18} />
-                  </button>
-                </div>
-                <small>
-                  {readingMemoryMode === "device"
-                    ? "Buddy can use this correction again in this book on this device."
-                    : "Buddy will use this correction for this reading session."}
-                </small>
-              </form>
-            )}
-            <p className="word-help">{currentHelp}</p>
-
-            {lookupState === "loading" && (
-              <p className="lookup-note">Finding its sounds and meaning…</p>
-            )}
-
-            {lookupUnknown && (
-              <div className="word-correction">
-                {lookup?.possibleSpelling ? (
-                  <button
-                    type="button"
-                    className="tactile-button dark"
-                    onClick={() => {
-                      if (selectedOcrWordId) commitCorrection(lookup.possibleSpelling!);
-                      else chooseWord(lookup.possibleSpelling!, selectedSource, selectedContext ?? undefined);
-                    }}
-                  >
-                    Yes — {lookup.possibleSpelling}
-                  </button>
-                ) : null}
-                <button type="button" className="tactile-button" onClick={retrySelection}>
-                  Tap it again
-                </button>
-                <button type="button" className="tactile-button" onClick={() => void explainMeaning()}>
-                  Check this word anyway
-                </button>
-              </div>
-            )}
-
-            {!lookupUnknown && lookup?.soundGuide && (
+            {lookup?.soundGuide && (
               <div className="sound-guide">
                 <div className="sound-guide-heading">
                   <strong>How it sounds</strong>
@@ -1708,7 +1661,7 @@ export function ReadingCompanion() {
               </div>
             )}
 
-            {!lookupUnknown && helpDepth === "tell" && checkedExample && checkedExample !== selectedContext && (
+            {helpDepth === "tell" && checkedExample && checkedExample !== selectedContext && (
               <div className="meaning-example">
                 <span>Another example</span>
                 <p>“{checkedExample}”</p>
@@ -1718,37 +1671,15 @@ export function ReadingCompanion() {
               </div>
             )}
 
-            {lastTranscript && !lookupUnknown && (
+            {lastTranscript && (
               <p className="heard-you"><span>You said</span> “{lastTranscript}”</p>
             )}
 
-            {!lookupUnknown && (
-              <div className="word-actions">
-                <button type="button" className="tactile-button dark" onClick={speakWord}>
-                  <SpeakerHigh size={22} /> Say it
-                </button>
-                {selectedContext && (
-                  <button type="button" className="tactile-button" onClick={readLine}>
-                    <TextAlignLeft size={21} /> Read the sentence
-                  </button>
-                )}
-                <button type="button" className="tactile-button" onClick={() => void explainMeaning()}>
-                  Tell me the meaning
-                </button>
-                <PressToTalk
-                  onListeningChange={(listening) => setBuddyState(listening ? "listening" : "idle")}
-                  onTranscript={handleTranscript}
-                />
-              </div>
-            )}
-
-            {!lookupUnknown && (
-              <div className="move-on">
-                <span>Got it?</span>
-                <button type="button" className="text-button" onClick={moveOn}>Yep, keep going</button>
-              </div>
-            )}
-          </section>
+            <PressToTalk
+              onListeningChange={(listening) => setBuddyState(listening ? "listening" : "idle")}
+              onTranscript={handleTranscript}
+            />
+          </WordHelpSheet>
         ) : !capturedPage ? (
           <section className="selected-word-card quiet">
             <span className="selected-kicker">Buddy stays quiet until you need it.</span>

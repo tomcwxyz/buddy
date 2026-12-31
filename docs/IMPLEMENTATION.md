@@ -54,7 +54,7 @@ The alpha now supports:
 25. any word explored in Play produces a piece in the same shared world, with word structure influencing a suggested starting shape while every explored word can use the full track toybox;
 26. `/practice`, `/practice/coaster` and `/practice/add-spellings` sit under one visible Play sub-navigation: Words / World / Add words; `/practice/coaster` provides the persistent construction world.
 
-Page images are not uploaded by Buddy in this alpha. OCR runs in the browser. Tesseract language/wasm resources may still be downloaded by the OCR library at runtime.
+Page images are not uploaded by Buddy in this alpha. OCR runs in the browser. The Tesseract worker, wasm and English language files are served by Buddy itself: `scripts/prepare-ocr-assets.mjs` copies them from pinned npm packages into `public/ocr/` before `dev` and `build`. No third-party CDN is contacted.
 
 ## Literacy and lexical boundary
 

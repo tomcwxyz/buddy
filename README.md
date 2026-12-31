@@ -106,7 +106,6 @@ The model fallback is disabled by default and never supplies canonical phonics/p
 - `/words` — “Words we've met”, derived from local learning events.
 - `/me` — tentative child-visible observations derived from repeated interactions.
 - `/discover` — **Explore**: playful worlds for real/broken physics, strange creature design, spatial block-building and semantic arcade word play. Launch compares experiments with a ghost run; Creature can be tested against unexpected world events; Block supports whole-build transformations and Buddy moves; Word Invaders mixes in the child’s own words and lets meaning-driven words alter the arcade rules. The worlds are built around changing, predicting, explaining, making and trying another way rather than scores, lives or right/wrong progression.
-- `/help` — general voice/vision help entry.
 - `/lab/words` — internal lexical, morphology, local-semantics, corpus coverage, sense and pronunciation regression surface.
 
 ## Stack
@@ -117,7 +116,7 @@ The model fallback is disabled by default and never supplies canonical phonics/p
 - Framer Motion
 - Phosphor Icons
 - Atkinson Hyperlegible
-- Tesseract.js 7 for local browser OCR
+- Tesseract.js 7 for local browser OCR, served from Buddy itself (`scripts/prepare-ocr-assets.mjs`)
 - versioned reviewed `en-GB` lexical/pronunciation corpus
 - Princeton WordNet 3.1 for broad local semantic evidence
 - full Britfone 3.0.1 server-side runtime for British-English IPA evidence

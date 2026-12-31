@@ -2,7 +2,7 @@ export const buddyLanguage = {
   home: {
     greeting: "Hi.",
     question: "What are we doing?",
-    intro: "You can read, ask me about something, or just work something out with me.",
+    intro: "Read something with me, or play with some words.",
   },
   reading: {
     ready: "Show me the page.",

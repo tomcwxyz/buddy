@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run ocr:assets",
     "dev": "next dev",
+    "prebuild": "npm run ocr:assets",
     "build": "npm run test:ocr && npm run test:evidence && npm run test:sounds && npm run test:practice && next build",
     "start": "next start",
     "lint": "eslint .",
+    "ocr:assets": "node scripts/prepare-ocr-assets.mjs",
     "test:words": "node scripts/test-word-regressions.mjs",
     "test:ocr": "node scripts/test-ocr-confidence.mjs && node scripts/test-ocr-geometry.mjs && node scripts/test-ocr-fixtures.mjs",
     "test:sounds": "node scripts/test-sound-guidance.mjs",
@@ -17,6 +20,7 @@
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
+    "@tesseract.js-data/eng": "1.0.0",
     "britfone": "100.0.1",
     "framer-motion": "^12.23.12",
     "next": "^15.5.2",
@@ -26,12 +30,12 @@
     "wordnet-db": "3.1.14"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
     "@types/node": "^22.18.0",
     "@types/react": "^19.1.11",
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.34.0",
     "eslint-config-next": "^15.5.2",
-    "typescript": "^5.9.2",
-    "@playwright/test": "^1.55.0"
+    "typescript": "^5.9.2"
   }
 }
