@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Camera, Ear, Lightbulb, SpeakerHigh } from "@phosphor-icons/react";
 import { BuddyPresence } from "@/components/BuddyPresence";
 import { VoicePicker } from "@/components/VoicePicker";
-import { getWordSupport, helpText } from "@/lib/literacy/engine";
+import { NO_MEANING_YET, getWordSupport, helpText } from "@/lib/literacy/engine";
+import { evidenceFromLookup } from "@/lib/literacy/word-clues";
 import {
   readLearningEvents,
   recordLearningEvent,
@@ -64,6 +65,11 @@ export function PracticeSession() {
 
   const current = words[index] ?? null;
   const support = useMemo(() => (current ? getWordSupport(current.word) : null), [current]);
+
+  const clueSupport = useMemo(
+    () => (support ? getWordSupport(support.word, evidenceFromLookup(lookup)) : null),
+    [support, lookup],
+  );
 
   function loadPractice() {
     const events = readLearningEvents();
@@ -315,13 +321,13 @@ export function PracticeSession() {
   const meaning = support?.meaning ?? lookup?.meaning ?? null;
   const example = support?.example ?? lookup?.alternateExample ?? lookup?.example ?? null;
   const revealedText = reveal === "clue"
-    ? helpText(support!, "clue")
+    ? helpText(clueSupport!, "clue")
     : reveal === "together"
-      ? helpText(support!, "together")
+      ? helpText(clueSupport!, "together")
       : reveal === "meaning"
         ? lookupLoading
           ? "Finding a simple meaning…"
-          : meaning ?? "I couldn't get a reliable meaning for this one just now."
+          : meaning ?? NO_MEANING_YET
         : null;
 
   return (

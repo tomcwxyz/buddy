@@ -13,6 +13,7 @@ Buddy treats visual language, verbal language, learning memory and multi-surface
 - `components/ReadingCompanion.tsx` — end-to-end reading interaction.
 - `lib/literacy/morphology.ts` — resolves common inflected printed forms into likely lemmas and grammatical forms.
 - `lib/literacy/britfone.ts` — lazy server-side index over the full Britfone 3.0.1 British pronunciation dictionary.
+- `lib/literacy/story-words.ts` and `word-clues.ts` — Buddy's reviewed story meanings and spelling clues, kept as tables in `data/lexicon`. They are used before every other source.
 - `lib/literacy/wordnet.ts` — local Princeton WordNet 3.1 semantic resolver using exact index lookup and byte-offset data reads.
 - `lib/literacy/local-corpus.ts` — reviewed `en-GB` lexical evidence plus British pronunciation resolution.
 - `lib/literacy/lexical-providers.ts` — local-first resolver with remote long-tail fallbacks.
@@ -54,7 +55,7 @@ The alpha now supports:
 25. any word explored in Play produces a piece in the same shared world, with word structure influencing a suggested starting shape while every explored word can use the full track toybox;
 26. `/practice`, `/practice/coaster` and `/practice/add-spellings` sit under one visible Play sub-navigation: Words / World / Add words; `/practice/coaster` provides the persistent construction world.
 
-Page images are not uploaded by Buddy in this alpha. OCR runs in the browser. Tesseract language/wasm resources may still be downloaded by the OCR library at runtime.
+Page images are not uploaded by Buddy in this alpha. OCR runs in the browser. The Tesseract worker, wasm and English language files are served by Buddy itself: `scripts/prepare-ocr-assets.mjs` copies them from pinned npm packages into `public/ocr/` before `dev` and `build`. No third-party CDN is contacted.
 
 ## Literacy and lexical boundary
 
@@ -69,7 +70,7 @@ Buddy uses a layered resolver rather than asking a general model to invent liter
 7. **Grapheme/phoneme alignment** explains pronunciation data already obtained from lexical evidence; it does not predict canonical pronunciation from spelling alone.
 8. **Optional model fallback** is reserved for missing or overly complex meanings/examples and is not canonical phonics/pronunciation authority.
 
-WordNet is deliberately treated as broad **semantic evidence**, not automatically child-friendly copy. A technically correct WordNet gloss can still be too adult, abstract or contextually wrong for Buddy. Real failures should therefore become regression cases and, where appropriate, reviewed Buddy meanings.
+WordNet is deliberately treated as broad **semantic evidence**. Its definitions, and those of the online dictionaries, are never shown to a child (`writtenForChildren` in `lib/literacy/lexicon.ts`). A technically correct WordNet gloss can still be too adult, abstract or contextually wrong for Buddy. Real failures should therefore become regression cases and, where appropriate, reviewed Buddy meanings.
 
 Function words are a known gap in WordNet-style semantic databases. Buddy's curated/common-word layer remains important for conjunctions, determiners, prepositions and other reading vocabulary that children meet constantly.
 

@@ -22,23 +22,52 @@ Pronunciation stays attached to the **printed form**. Meaning may come from a **
 - `lib/ai/word-explainer.ts` — optional simplification/disambiguation after lexical evidence has been resolved.
 - `lib/literacy/eval-cases.ts` + `/lab/words` — regression harness.
 
+## Story words and clues
+
+Buddy's own writing comes before every other source. It lives in two plain tables that can be read and corrected without touching code:
+
+- `data/lexicon/story-words.en-GB.tsv` — a short meaning and an example for each sense of a word. It covers common story words, everyday words, and the little words that hold sentences together (`could`, `their`, `don't`). “Sentence hints” are extra words that suggest one sense over another, such as `elephant` for `trunk`.
+- `data/lexicon/word-clues.en-GB.tsv` — how a word breaks up, and a clue. In the parts column, `·` separates spoken beats, `+` joins two whole words, and `~` adds an ending or beginning to the word marked `*`. An empty clue is written from the parts.
+
+When a printed word, or the word it comes from, is in the first table, `/api/word` answers from that table alone. No dictionary site or model is asked. `lib/literacy/story-words.ts` chooses between senses using the sentence.
+
+A clue may only point at something that is really in the word. Buddy no longer guesses from letter patterns, so `ing` in `string` and `un` in `uncle` are never offered. Words outside the clue table get a clue only from a checked lookup: the word they come from, a reviewed sound, or the number of beats.
+
+`npm run test:story-words` checks both tables, including beats against Britfone, and runs ordinary sentences through the sense choice. It is part of the build.
+
+### Children only see meanings written for them
+
+Adult dictionaries (WordNet, Wiktionary, DictionaryAPI.dev, Datamuse) help Buddy recognise a word, find its base form and say it. Their definitions and examples are never sent as a meaning. When Buddy has no meaning of its own it says so, and still offers the sound and a clue.
+
+The optional model, off unless `BUDDY_MODEL_FALLBACK_ENABLED` is set, can still write a meaning for a word that has none.
+
+### Writing a meaning
+
+- Explain it the way you would to a seven-year-old, in 100 letters or fewer.
+- For words such as `could`, let the example do most of the work.
+- Use only words Buddy can explain too. `npm run test:story-words` fails if a meaning uses a word that is not in the table.
+- Put every sense a child is likely to meet in the table, because it replaces the older lists for that word.
+- Do not add swear words or adult senses.
+
+No literacy specialist has reviewed these meanings yet.
+
 ## Provider order
 
 No single source is treated as the whole word library.
 
 ### English Wiktionary
 
-Used for broad definitions, parts of speech and inflection evidence. The runtime adapter uses the structured English definition endpoint and strips presentation HTML before candidate ranking.
+Used to recognise words, and for parts of speech and inflection evidence. The runtime adapter uses the structured English definition endpoint and strips presentation HTML before candidate ranking.
 
 Wiktionary-derived text is CC BY-SA. Resolver responses include attribution metadata when the chosen sense comes from Wiktionary. Any surface that presents copied/adapted Wiktionary text should preserve appropriate source/licence attribution.
 
 ### DictionaryAPI.dev
 
-Used for broad definitions, examples, IPA and pronunciation audio where available.
+Used for recognition, IPA and pronunciation audio where available.
 
 ### Datamuse
 
-Used for exact lexical evidence, definitions, syllable counts, pronunciation metadata, headword evidence and cautious spelling suggestions.
+Used for exact lexical evidence, syllable counts, pronunciation metadata, headword evidence and cautious spelling suggestions.
 
 ### Buddy curated literacy data
 

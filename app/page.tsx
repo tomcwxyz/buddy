@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpenText, Camera, PuzzlePiece } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, BookOpenText, PuzzlePiece } from "@phosphor-icons/react/dist/ssr";
 import { BottomNav } from "@/components/BottomNav";
 import { BuddyPresence } from "@/components/BuddyPresence";
 
@@ -18,7 +18,7 @@ export default function HomePage() {
               <p className="eyebrow">Hi.</p>
               <h1 className="hero-title" id="home-title">What are we doing?</h1>
               <p className="hero-subtitle">
-                You can read, ask me about something, or just work something out with me.
+                Read something with me, or play with some words.
               </p>
             </div>
 
@@ -35,16 +35,6 @@ export default function HomePage() {
               </div>
               <div className="action-icon" aria-hidden="true">
                 <BookOpenText size={30} weight="regular" />
-              </div>
-            </Link>
-
-            <Link href="/help" className="action-card help">
-              <div className="action-copy">
-                <h2>Help me with something</h2>
-                <p>Show me something tricky, or talk it through.</p>
-              </div>
-              <div className="action-icon" aria-hidden="true">
-                <Camera size={30} weight="regular" />
               </div>
             </Link>
 

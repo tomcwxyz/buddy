@@ -95,6 +95,101 @@ const IRREGULAR_FORMS: Record<string, IrregularForm> = {
   won: { lemma: "win", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
   wrote: { lemma: "write", partOfSpeech: "verb", form: "past tense", confidence: "high" },
   written: { lemma: "write", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  bit: { lemma: "bite", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  bitten: { lemma: "bite", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  broke: { lemma: "break", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  broken: { lemma: "break", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  blew: { lemma: "blow", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  blown: { lemma: "blow", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  lay: { lemma: "lie", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  lying: { lemma: "lie", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  lit: { lemma: "light", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  goes: { lemma: "go", partOfSpeech: "verb", form: "present form", confidence: "high" },
+  going: { lemma: "go", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  doing: { lemma: "do", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  using: { lemma: "use", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  tied: { lemma: "tie", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  died: { lemma: "die", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  lied: { lemma: "lie", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  led: { lemma: "lead", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  has: { lemma: "have", partOfSpeech: "verb", form: "present form", confidence: "high" },
+  does: { lemma: "do", partOfSpeech: "verb", form: "present form", confidence: "high" },
+  sat: { lemma: "sit", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  got: { lemma: "get", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  sang: { lemma: "sing", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  sung: { lemma: "sing", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  rang: { lemma: "ring", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  rung: { lemma: "ring", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  stuck: { lemma: "stick", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  spent: { lemma: "spend", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  fed: { lemma: "feed", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  shot: { lemma: "shoot", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  drew: { lemma: "draw", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  drawn: { lemma: "draw", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  burnt: { lemma: "burn", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  learnt: { lemma: "learn", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  dreamt: { lemma: "dream", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  spilt: { lemma: "spill", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  smelt: { lemma: "smell", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  beaten: { lemma: "beat", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  shown: { lemma: "show", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  sewn: { lemma: "sew", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  laid: { lemma: "lay", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  forgotten: { lemma: "forget", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  tore: { lemma: "tear", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  torn: { lemma: "tear", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  wove: { lemma: "weave", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  woven: { lemma: "weave", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  halves: { lemma: "half", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  calves: { lemma: "calf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  elves: { lemma: "elf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  scarves: { lemma: "scarf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  wives: { lemma: "wife", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  loaves: { lemma: "loaf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  tying: { lemma: "tie", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  dying: { lemma: "die", partOfSpeech: "verb", form: "present participle", confidence: "high" },
+  clung: { lemma: "cling", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  crept: { lemma: "creep", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  dug: { lemma: "dig", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  fought: { lemma: "fight", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  fled: { lemma: "flee", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  flung: { lemma: "fling", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  forgave: { lemma: "forgive", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  forgiven: { lemma: "forgive", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  froze: { lemma: "freeze", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  frozen: { lemma: "freeze", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  hung: { lemma: "hang", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  hid: { lemma: "hide", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  hidden: { lemma: "hide", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  knelt: { lemma: "kneel", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  leapt: { lemma: "leap", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  rode: { lemma: "ride", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  ridden: { lemma: "ride", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  rose: { lemma: "rise", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  risen: { lemma: "rise", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  sought: { lemma: "seek", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  shook: { lemma: "shake", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  shaken: { lemma: "shake", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  shone: { lemma: "shine", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  sank: { lemma: "sink", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  sunk: { lemma: "sink", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  slid: { lemma: "slide", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  spun: { lemma: "spin", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  stole: { lemma: "steal", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  stolen: { lemma: "steal", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  strode: { lemma: "stride", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  struck: { lemma: "strike", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  stung: { lemma: "sting", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  swept: { lemma: "sweep", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  swung: { lemma: "swing", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  threw: { lemma: "throw", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  thrown: { lemma: "throw", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  woke: { lemma: "wake", partOfSpeech: "verb", form: "past tense", confidence: "high" },
+  woken: { lemma: "wake", partOfSpeech: "verb", form: "past participle", confidence: "high" },
+  wept: { lemma: "weep", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  bent: { lemma: "bend", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  leant: { lemma: "lean", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
+  spelt: { lemma: "spell", partOfSpeech: "verb", form: "past tense / past participle", confidence: "high" },
 
   // Common irregular noun plurals are deterministic morphology, not a reason
   // to query the network. Keeping them here lets the same local lemma validator
@@ -107,6 +202,11 @@ const IRREGULAR_FORMS: Record<string, IrregularForm> = {
   mice: { lemma: "mouse", partOfSpeech: "noun", form: "plural", confidence: "high" },
   people: { lemma: "person", partOfSpeech: "noun", form: "plural", confidence: "high" },
   teeth: { lemma: "tooth", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  leaves: { lemma: "leaf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  shelves: { lemma: "shelf", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  knives: { lemma: "knife", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  thieves: { lemma: "thief", partOfSpeech: "noun", form: "plural", confidence: "high" },
+  wolves: { lemma: "wolf", partOfSpeech: "noun", form: "plural", confidence: "high" },
   women: { lemma: "woman", partOfSpeech: "noun", form: "plural", confidence: "high" },
 };
 
@@ -164,13 +264,14 @@ function looksLikeFinitePastContext(word: string, tokens: string[], index: numbe
     || right.endsWith("ly");
 }
 
-function contextPartOfSpeech(word: string, context: string) {
-  const tokens = context.toLocaleLowerCase("en-GB").match(/[a-z]+(?:['-][a-z]+)*/g) ?? [];
+export function contextPartOfSpeech(word: string, context: string) {
+  const tokens = context.toLocaleLowerCase("en-GB").replaceAll("’", "'").match(/[a-z]+(?:['-][a-z]+)*/g) ?? [];
   const index = tokens.findIndex((token) => normaliseWord(token) === word);
   if (index < 0) return null;
 
   const left = index > 0 ? normaliseWord(tokens[index - 1]) : null;
   const right = index < tokens.length - 1 ? normaliseWord(tokens[index + 1]) : null;
+  if (left?.endsWith("n't") || left === "please") return "verb" as const;
   if (left === "to" || (left && VERB_AUXILIARIES.has(left))) return "verb" as const;
   if (left && SUBJECT_PRONOUNS.has(left)) return "verb" as const;
   if (left && COPULAR_BE.has(left) && looksLikeParticiple(word)) return "verb" as const;
@@ -236,7 +337,9 @@ function regularCandidates(word: string, contextPos: "verb" | "noun" | null): Mo
 export function analyseMorphology(input: string, context = ""): MorphologyAnalysis {
   const surface = normaliseWord(input);
   const contextPos = contextPartOfSpeech(surface, context);
-  const irregular = IRREGULAR_FORMS[surface];
+  const listed = IRREGULAR_FORMS[surface];
+  // “She leaves the house” is the verb leave, not more than one leaf.
+  const irregular = listed?.partOfSpeech === "noun" && surface.endsWith("ves") && contextPos === "verb" ? undefined : listed;
   const candidates: MorphologyCandidate[] = [];
 
   if (irregular) candidates.push({ ...irregular, reason: "irregular" });

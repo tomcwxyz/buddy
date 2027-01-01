@@ -90,7 +90,7 @@ The resolver is now **local first** across both meaning and pronunciation:
 - Wiktionary, DictionaryAPI.dev and Datamuse remain long-tail and incomplete-evidence fallbacks rather than the normal route for common content words;
 - an optional tightly scoped model can simplify or disambiguate lexical evidence, but it does not invent canonical pronunciation or phonics guidance.
 
-WordNet is deliberately treated as **semantic evidence rather than child-facing authority**. Its broad coverage makes common meanings local, while Buddy's reviewed and curated layers stay responsible for important context failures and for making explanations genuinely useful to a child.
+WordNet is deliberately treated as **semantic evidence rather than child-facing authority**: children only ever see meanings written for Buddy, in `data/lexicon/story-words.en-GB.tsv`. Its broad coverage makes common meanings local, while Buddy's reviewed and curated layers stay responsible for important context failures and for making explanations genuinely useful to a child.
 
 Wiktionary-derived text is attributed as **Wiktionary / CC BY-SA** in resolver metadata. WordNet and Britfone notices are retained in `data/lexicon/THIRD_PARTY_NOTICES.md`.
 
@@ -106,7 +106,6 @@ The model fallback is disabled by default and never supplies canonical phonics/p
 - `/words` — “Words we've met”, derived from local learning events.
 - `/me` — tentative child-visible observations derived from repeated interactions.
 - `/discover` — **Explore**: playful worlds for real/broken physics, strange creature design, spatial block-building and semantic arcade word play. Launch compares experiments with a ghost run; Creature can be tested against unexpected world events; Block supports whole-build transformations and Buddy moves; Word Invaders mixes in the child’s own words and lets meaning-driven words alter the arcade rules. The worlds are built around changing, predicting, explaining, making and trying another way rather than scores, lives or right/wrong progression.
-- `/help` — general voice/vision help entry.
 - `/lab/words` — internal lexical, morphology, local-semantics, corpus coverage, sense and pronunciation regression surface.
 
 ## Stack
@@ -117,7 +116,7 @@ The model fallback is disabled by default and never supplies canonical phonics/p
 - Framer Motion
 - Phosphor Icons
 - Atkinson Hyperlegible
-- Tesseract.js 7 for local browser OCR
+- Tesseract.js 7 for local browser OCR, served from Buddy itself (`scripts/prepare-ocr-assets.mjs`)
 - versioned reviewed `en-GB` lexical/pronunciation corpus
 - Princeton WordNet 3.1 for broad local semantic evidence
 - full Britfone 3.0.1 server-side runtime for British-English IPA evidence

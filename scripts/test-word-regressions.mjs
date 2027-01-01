@@ -92,7 +92,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "verb",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "l ˈiː d",
       meaningIncludesAny: ["guide", "way"],
       remoteFallback: false,
@@ -105,7 +105,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "noun",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "l ˈɛ d",
       meaningIncludesAny: ["metal", "heavy"],
       remoteFallback: false,
@@ -118,7 +118,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "noun",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "w ˈɪ n d",
       meaningIncludesAny: ["air", "moving"],
       remoteFallback: false,
@@ -131,7 +131,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "verb",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "w ˈaɪ n d",
       meaningIncludesAny: ["turn", "twist"],
       remoteFallback: false,
@@ -144,7 +144,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "noun",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "t ˈɪə",
       meaningIncludesAny: ["eye", "cry", "liquid"],
       remoteFallback: false,
@@ -157,7 +157,7 @@ const cases = [
     assertions: {
       recognised: true,
       partOfSpeech: "verb",
-      sourceOneOf: ["buddy-corpus"],
+      sourceOneOf: ["buddy-corpus", "buddy-curated"],
       pronunciation: "t ˈɛə",
       meaningIncludesAny: ["pull", "rip", "apart"],
       remoteFallback: false,
@@ -207,6 +207,39 @@ const cases = [
     },
   },
   {
+    id: "lead-dog",
+    word: "lead",
+    context: "The dog pulled on its lead.",
+    assertions: {
+      recognised: true,
+      sourceOneOf: ["buddy-curated"],
+      pronunciation: "l ˈiː d",
+      meaningIncludesAny: ["dog"],
+      remoteFallback: false,
+    },
+  },
+  {
+    id: "no-dictionary-meaning",
+    word: "peninsula",
+    context: "They sailed around the peninsula.",
+    assertions: {
+      recognised: true,
+      noMeaning: true,
+      pronunciationAvailable: true,
+    },
+  },
+  {
+    id: "curly-apostrophe",
+    word: "don’t",
+    context: "“Don’t open it!” she cried.",
+    assertions: {
+      recognised: true,
+      sourceOneOf: ["buddy-curated"],
+      meaningIncludesAny: ["do not"],
+      remoteFallback: false,
+    },
+  },
+  {
     id: "ocr-noise-guardrail",
     word: "blorf",
     context: "The blorf sat on the mat.",
@@ -247,6 +280,9 @@ function evaluate(result, assertions) {
   }
   if (typeof assertions.remoteFallback === "boolean" && Boolean(result.corpus?.remoteFallback) !== assertions.remoteFallback) {
     failures.push(`remoteFallback=${Boolean(result.corpus?.remoteFallback)} (expected ${assertions.remoteFallback})`);
+  }
+  if (assertions.noMeaning && result.meaning !== null) {
+    failures.push(`expected no meaning, got “${result.meaning}”`);
   }
   if (assertions.meaningIncludesAny?.length) {
     const matched = assertions.meaningIncludesAny.some((fragment) =>

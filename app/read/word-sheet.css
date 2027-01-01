@@ -1,0 +1,282 @@
+/* Buddy lifts help up over the page, so it is always where the child is looking. */
+.word-sheet {
+  --sheet-ink: #25231f;
+  --sheet-paper: #fffaf0;
+  --sheet-coral: #f58a72;
+  --sheet-sun: #f8d067;
+  --buddy-ink-soft: rgba(255, 250, 240, 0.82);
+  position: relative;
+  order: -1;
+  container-type: inline-size;
+  border: 0;
+  padding: 24px;
+  background: var(--sheet-ink);
+  color: var(--sheet-paper);
+}
+
+.word-sheet:focus {
+  outline: none;
+}
+
+.word-sheet :is(button, summary, input):focus-visible {
+  outline: 3px solid var(--sheet-sun);
+  outline-offset: 2px;
+}
+
+.word-sheet-buddy {
+  position: absolute;
+  z-index: -1;
+  top: -40px;
+  right: 26px;
+  width: 72px;
+  height: 62px;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: #f07f67;
+  box-shadow: inset 0 -9px 0 #d95f4d;
+}
+
+.word-sheet-buddy i {
+  position: absolute;
+  top: 19px;
+  left: 22px;
+  width: 6px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sheet-ink);
+}
+
+.word-sheet-buddy i + i {
+  left: 44px;
+}
+
+.word-sheet-buddy b {
+  position: absolute;
+  top: 26px;
+  left: 30px;
+  width: 12px;
+  height: 7px;
+  border-bottom: 2.5px solid var(--sheet-ink);
+  border-radius: 0 0 50% 50%;
+}
+
+/* The word being talked about stays marked on the page. */
+.ocr-word.selected {
+  background: rgba(245, 138, 114, 0.5);
+  border-color: transparent;
+  mix-blend-mode: multiply;
+}
+
+/* One line, always. The word shrinks to fit; it never snaps in the middle. */
+.word-sheet .word-sheet-heading h2 {
+  margin: 0;
+  max-width: none;
+  font-size: min(3.1rem, calc(100cqi / (var(--word-length) * 0.62)));
+  line-height: 1.15;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* The bouncing dot belongs to “Say it”. At rest it would cover a letter. */
+.word-sheet h2:not(.buddy-say-active)::before {
+  display: none;
+}
+
+.word-chunk + .word-chunk {
+  margin-left: 0.32em;
+}
+
+.word-sheet .word-help {
+  margin: 10px 0 16px;
+  min-height: 3em;
+  color: var(--sheet-paper);
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+
+.word-sheet .lookup-note {
+  color: var(--buddy-ink-soft);
+  font-size: 1rem;
+}
+
+.word-sheet .depth-control {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  background: none;
+}
+
+.word-sheet .depth-control button,
+.word-sheet .tactile-button {
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: rgba(255, 250, 240, 0.14);
+  color: var(--sheet-paper);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  box-shadow: none;
+}
+
+.word-sheet .depth-control button.active {
+  background: var(--sheet-sun);
+  color: var(--sheet-ink);
+}
+
+.word-sheet .tactile-button.dark {
+  background: var(--sheet-coral);
+  color: var(--sheet-ink);
+}
+
+.word-sheet .word-actions {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.word-sheet .word-correction {
+  margin-top: 0;
+}
+
+.word-sheet .word-correction .tactile-button {
+  flex: 1 1 auto;
+}
+
+.word-sheet-extras {
+  display: flex;
+  gap: 18px;
+}
+
+.word-sheet .word-correct-button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sheet-paper);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.word-sheet .reader-correction-form input {
+  background: var(--sheet-paper);
+  color: var(--sheet-ink);
+}
+
+.word-sheet .reader-correction-form .round-control {
+  background: var(--sheet-coral);
+  color: var(--sheet-ink);
+}
+
+.word-sheet-more summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.word-sheet-more summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The folded detail goes back to paper and ink. */
+.word-sheet-more > div {
+  --buddy-ink-soft: #625e55;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--sheet-paper);
+  color: var(--sheet-ink);
+}
+
+.word-sheet-more > div > :first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 941px) {
+  /* The help follows the child down a long page. */
+  .has-word-support .reading-side {
+    position: static;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    padding-top: 36px;
+  }
+
+  .word-sheet {
+    position: sticky;
+    z-index: 2;
+    top: 44px;
+  }
+}
+
+@media (max-width: 940px) {
+  .word-sheet {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 18px 20px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 -12px 40px rgba(37, 35, 31, 0.24);
+    animation: word-sheet-rise 260ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+
+  /* Long detail scrolls inside its own area, so Buddy can still peek over the top. */
+  .word-sheet-more[open] > div {
+    max-height: 26dvh;
+    overflow-y: auto;
+  }
+
+  /* Room to scroll the last line of a page clear of the sheet. */
+  .reading-layout.has-word-support {
+    padding-bottom: 60dvh;
+  }
+
+  .has-word-support .presence-card,
+  .read-page-shell:has(.word-sheet) .bottom-nav {
+    display: none;
+  }
+}
+
+/* A phone on its side: help sits beside the page instead of covering it. */
+@media (max-height: 520px) and (max-width: 940px) {
+  .word-sheet {
+    inset: 0 0 0 auto;
+    width: 46vw;
+    margin: 0;
+    padding-top: 12px;
+    border-radius: 24px 0 0 24px;
+    overflow-y: auto;
+  }
+
+  .reading-layout.has-word-support {
+    padding-right: 46vw;
+    padding-bottom: 0;
+  }
+
+  .word-sheet-buddy {
+    display: none;
+  }
+
+  .word-sheet .word-help {
+    min-height: 0;
+    margin: 4px 0 10px;
+  }
+}
+
+@keyframes word-sheet-rise {
+  from { transform: translateY(40%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-sheet {
+    animation: none;
+  }
+}

@@ -29,7 +29,7 @@ Buddy's meaning evidence is intentionally layered rather than treating one gener
 4. **Network lexical providers** — Wiktionary, DictionaryAPI.dev and Datamuse remain long-tail and incomplete-evidence fallbacks.
 5. **Optional model refinement** — a narrow, privacy-gated simplification/disambiguation layer, never pronunciation authority.
 
-WordNet is broad semantic evidence, **not automatically child-friendly prose**. A reviewed or deliberately curated Buddy meaning always outranks raw WordNet. The word lab exists partly to expose cases where a technically correct local gloss still needs a better child-facing rewrite.
+WordNet is broad semantic evidence, **not automatically child-friendly prose**. Only a Buddy meaning is ever shown to a child; raw WordNet definitions are not. The word lab exists partly to expose cases where a technically correct local gloss still needs a better child-facing rewrite.
 
 Function words are also an important limitation: WordNet is strongest for content words rather than every conjunction, determiner or preposition. Buddy's curated/common-word layer therefore remains necessary alongside WordNet.
 

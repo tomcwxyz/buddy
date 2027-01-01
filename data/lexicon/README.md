@@ -2,6 +2,10 @@
 
 This directory contains Buddy's **versioned local lexical evidence**. It exists so the reading loop can resolve common and deliberately tested words without depending on a network request, while still retaining broader online fallbacks for long-tail vocabulary.
 
+## Story words and clues
+
+`story-words.en-GB.tsv` and `word-clues.en-GB.tsv` are written for Buddy and used before anything else. Edit them directly, then run `npm run test:story-words`. The format is described in `docs/WORD_LIBRARY.md`.
+
 ## Current corpus
 
 `core.en-GB.v1.json` is the first small production slice. It contains:
