@@ -124,6 +124,9 @@ function possibleLemmas(word: string) {
   return lemmas;
 }
 
+// “fox's” is not here: that ’s means something belongs to the fox.
+const SHORT_FORMS = /^(?:\w+n't|\w+'(?:m|ll|ve|re|d)|(?:it|he|she|that|there|here|what|who|where|let)'s)$/;
+
 export function findWordClue(
   clues: Map<string, WordClue>,
   word: string,
@@ -131,6 +134,9 @@ export function findWordClue(
 ): WordClue | null {
   const own = clues.get(word);
   if (own) return own;
+  if (SHORT_FORMS.test(word)) {
+    return { chunks: [word], clue: "Two words are pushed together here. The ’ shows where some letters are missing." };
+  }
 
   const lemma = evidence.lemma || possibleLemmas(word).find((item) => clues.has(item));
   if (lemma) {

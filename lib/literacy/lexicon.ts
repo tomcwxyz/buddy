@@ -236,6 +236,15 @@ export function chooseLexicalSense(
     .sort((a, b) => b.score - a.score || a.item.rank - b.item.rank || a.item.definition.length - b.item.definition.length)[0]?.item ?? null;
 }
 
+/**
+ * Dictionaries written for adults tell Buddy that a word is real, what it comes
+ * from and how it is said. Their definitions are never shown to a child: they
+ * are hard to read, and some are not suitable.
+ */
+export function writtenForChildren(candidate: LexicalCandidate) {
+  return candidate.source === "buddy-curated" || candidate.source === "buddy-corpus";
+}
+
 export function lexicalAttribution(candidate: LexicalCandidate | null): LexicalAttribution | null {
   if (!candidate) return null;
   if (candidate.source === "wiktionary") {

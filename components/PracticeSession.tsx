@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Camera, Ear, Lightbulb, SpeakerHigh } from "@phosphor-icons/react";
 import { BuddyPresence } from "@/components/BuddyPresence";
 import { VoicePicker } from "@/components/VoicePicker";
-import { getWordSupport, helpText } from "@/lib/literacy/engine";
+import { NO_MEANING_YET, getWordSupport, helpText } from "@/lib/literacy/engine";
 import { evidenceFromLookup } from "@/lib/literacy/word-clues";
 import {
   readLearningEvents,
@@ -327,7 +327,7 @@ export function PracticeSession() {
       : reveal === "meaning"
         ? lookupLoading
           ? "Finding a simple meaning…"
-          : meaning ?? "I couldn't get a reliable meaning for this one just now."
+          : meaning ?? NO_MEANING_YET
         : null;
 
   return (

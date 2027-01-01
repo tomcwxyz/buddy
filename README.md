@@ -90,7 +90,7 @@ The resolver is now **local first** across both meaning and pronunciation:
 - Wiktionary, DictionaryAPI.dev and Datamuse remain long-tail and incomplete-evidence fallbacks rather than the normal route for common content words;
 - an optional tightly scoped model can simplify or disambiguate lexical evidence, but it does not invent canonical pronunciation or phonics guidance.
 
-WordNet is deliberately treated as **semantic evidence rather than child-facing authority**. Its broad coverage makes common meanings local, while Buddy's reviewed and curated layers stay responsible for important context failures and for making explanations genuinely useful to a child.
+WordNet is deliberately treated as **semantic evidence rather than child-facing authority**: children only ever see meanings written for Buddy, in `data/lexicon/story-words.en-GB.tsv`. Its broad coverage makes common meanings local, while Buddy's reviewed and curated layers stay responsible for important context failures and for making explanations genuinely useful to a child.
 
 Wiktionary-derived text is attributed as **Wiktionary / CC BY-SA** in resolver metadata. WordNet and Britfone notices are retained in `data/lexicon/THIRD_PARTY_NOTICES.md`.
 

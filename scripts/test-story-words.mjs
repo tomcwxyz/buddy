@@ -20,7 +20,7 @@ async function importTs(path, replacements = {}) {
 }
 
 const engineStub = `data:text/javascript,${encodeURIComponent(
-  `export const normaliseWord = (v) => v.toLowerCase().replace(/^[^a-z'-]+|[^a-z'-]+$/g, "");`,
+  `export const normaliseWord = (v) => v.toLowerCase().replace(/^[^a-z'-]+|[^a-z'-]+$/g, "").replaceAll("’", "'");`,
 )}`;
 const { parseStoryWords, findStoryWord } = await import(await importTs("../lib/literacy/story-words.ts"));
 const { parseWordClues, findWordClue } = await import(await importTs("../lib/literacy/word-clues.ts"));
@@ -36,15 +36,16 @@ const problems = [];
 const report = (message) => problems.push(message);
 
 // --- The meanings table ----------------------------------------------------
-const KINDS = new Set(["noun", "verb", "adjective", "adverb", "preposition", "conjunction", "determiner"]);
+const KINDS = new Set(["noun", "verb", "adjective", "adverb", "preposition", "conjunction", "determiner", "pronoun", "interjection", "number"]);
 const seen = new Set();
 for (const [number, line] of storyTable.replace(/\n+$/, "").split("\n").entries()) {
   if (number === 0) continue;
   const cells = line.split("\t");
-  const [word, kind, meaning, example] = cells;
+  const [word, kind, meaning] = cells;
+  const example = (cells[3] ?? "").replaceAll("’", "'");
   const where = `story-words line ${number + 1} (${word})`;
   if (cells.length !== 5) report(`${where}: needs 5 columns, has ${cells.length}`);
-  if (!/^[a-z]+$/.test(word)) report(`${where}: the word should be lower-case letters`);
+  if (!/^[a-z']+$/.test(word)) report(`${where}: the word should be lower-case letters`);
   if (!KINDS.has(kind)) report(`${where}: unknown kind “${kind}”`);
   if (!/^[A-Z].*[.]$/.test(meaning)) report(`${where}: the meaning should be a sentence`);
   if (meaning.length > 100) report(`${where}: the meaning is long (${meaning.length} letters)`);
@@ -66,7 +67,7 @@ for (const line of fs.readFileSync(require("britfone").main, "utf8").split(/\r?\
   beats.set(word, [...(beats.get(word) ?? []), count]);
 }
 // The dictionary counts a gliding vowel as one beat where children tap two.
-const GLIDES = new Set(["curious", "furious", "idea", "immediately", "realise"]);
+const GLIDES = new Set(["curious", "furious", "idea", "immediately", "realise", "alien", "cereal", "experience", "material", "museum", "usual", "various", "mysterious", "vegetable", "actual", "audience", "champion", "desire", "earlier", "february", "january", "obviously", "previous", "require", "serious"]);
 const clueLines = clueTable.replace(/\n+$/, "").split("\n").slice(1);
 if (clues.size !== clueLines.length) report("word-clues: a word appears twice");
 for (const line of clueLines) {
@@ -80,6 +81,19 @@ for (const line of clueLines) {
     report(`word-clues (${word}): ${parts} does not match its ${counts.join(" or ")} beats`);
   }
 }
+
+// --- Meanings only use words Buddy can also explain --------------------------
+const NAMES_AND_LETTERS = new Set(["a", "b", "c", "e", "i", "o", "u", "x", "wales", "france", "december", "saturday", "sunday", "christians", "wee", "poo", "england", "scotland"]);
+const unexplained = new Set();
+for (const senses of words.values()) {
+  for (const sense of senses) {
+    for (const token of sense.definition.toLowerCase().replaceAll("’", "'").match(/[a-z]+(?:'[a-z]+)?/g) ?? []) {
+      if (NAMES_AND_LETTERS.has(token) || token.endsWith("n't") || meaningIn(token, sense.definition)) continue;
+      unexplained.add(`${token} (in the meaning of ${sense.word})`);
+    }
+  }
+}
+if (unexplained.size > 0) report(`Meanings use words Buddy cannot explain: ${[...unexplained].join(", ")}`);
 assert.deepEqual(problems, [], problems.join("\n"));
 
 // --- Ordinary sentences lead to the right meaning ---------------------------
@@ -99,7 +113,7 @@ const sentences = [
   ["left", "They left before the sun came up.", "leave", "go away"],
   ["saw", "Nia saw a light in the window.", "see", "with your eyes"],
   ["saw", "The saw cut through the plank.", "saw", "sharp teeth"],
-  ["felt", "He felt sad when his friend moved away.", "feel", "emotion"],
+  ["felt", "He felt sad when his friend moved away.", "feel", "way inside"],
   ["rose", "The balloon rose into the sky.", "rise", "go up"],
   ["rose", "She picked a red rose.", "rose", "flower"],
   ["bit", "The crocodile bit the stick in half.", "bite", "teeth"],
@@ -133,7 +147,7 @@ const sentences = [
   ["crept", "Tom crept down the stairs.", "creep", "slowly and quietly"],
   ["fled", "The thieves fled into the night.", "flee", "run away"],
   ["thieves", "The thieves fled into the night.", "thief", "steals"],
-  ["hoped", "He hoped it would snow.", null, null],
+  ["hoped", "He hoped it would snow.", "hope", "want something"],
   ["hopped", "She hopped over the log.", "hop", "one foot"],
   ["stared", "The owl stared at them.", "stare", "without looking away"],
   ["whispered", "“Follow me,” she whispered.", "whisper", "quietly"],
@@ -151,7 +165,51 @@ const sentences = [
   ["light", "The box was light enough to carry.", "light", "heavy"],
   ["lit", "Gran lit the candles.", "light", "burn"],
   ["rest", "They stopped to rest.", "rest", "stop and relax"],
-  // Not reviewed, so other sources must answer.
+  // Everyday words, and the little words that hold a sentence together.
+  ["table", "Dad put the plates on the table.", "table", "furniture"],
+  ["could", "She could hear the sea.", "could", "able to"],
+  ["her", "The witch lost her hat.", "her", "Belonging"],
+  ["her", "The dog barked at her.", "her", "already talked about"],
+  ["his", "He dropped his spoon.", "his", "Belonging"],
+  ["used", "There used to be a mill here.", "used", "often in the past"],
+  ["used", "He used a stick to reach the ball.", "use", "job with something"],
+  ["children", "The children raced to the gate.", "child", "young person"],
+  ["mice", "Three mice ran under the cupboard.", "mouse", "small, furry"],
+  ["mouse", "Click the mouse to open the game.", "mouse", "computer"],
+  ["bat", "A bat hung upside down in the cave.", "bat", "flies at night"],
+  ["bat", "Swing the bat and hit the ball.", "bat", "hit a ball"],
+  ["bank", "We swam to the bank of the river.", "bank", "side of a river"],
+  ["bark", "The dog began to bark.", "bark", "dog makes"],
+  ["letter", "The postman brought a letter for Nan.", "letter", "message"],
+  ["horse", "A brown horse stood by the fence.", "horse", "ride"],
+  ["water", "They needed water for the journey.", "water", "drink"],
+  ["old", "The old bridge shook.", "old", "Not"],
+  ["little", "A little crab ran over my foot.", "little", "Small"],
+  ["again", "He knocked again.", "again", "One more time"],
+  ["tears", "Tears rolled down her cheeks.", "tear", "eye"],
+  ["tore", "He tore the paper in two.", "tear", "comes apart"],
+  ["work", "Mum was late for work.", "work", "job"],
+  ["thought", "She thought about the dragon.", "think", "mind"],
+  ["since", "It has rained since Tuesday.", "since", "From that time"],
+  ["laid", "The hen laid three eggs.", "lay", "egg"],
+  ["building", "They were building a raft.", "build", "make"],
+  ["building", "The building was on fire.", "building", "walls and a roof"],
+  ["past", "We ran past the shop.", "past", "Going by"],
+  ["stuck", "She stuck the picture on the wall.", "stick", "glue"],
+  ["wolves", "Wolves howled in the hills.", "wolf", "wild animal"],
+  ["don't", "“Don’t open it!” she cried.", "don't", "do not"],
+  ["loudly", "He knocked loudly.", "loud", "noise"],
+  ["goes", "The road goes up the hill.", "go", "move from one place"],
+  ["people", "I want to talk to people.", "person", "man, woman or child"],
+  ["lead", "The dog pulled on its lead.", "lead", "strap"],
+  ["ruler", "Use a ruler to draw a straight line.", "ruler", "measuring"],
+  ["right", "They built roads right across the hills.", "right", "All the way"],
+  ["right", "He raised his right hand.", "right", "opposite to your left"],
+  ["leave", "Leave it on a sunny shelf.", "leave", "stay where it is"],
+  ["leave", "We had to leave the house at dawn.", "leave", "go away"],
+  ["orange", "They wore orange life jackets.", "orange", "colour"],
+  ["was", "The lamp was broken.", "was", "describe"],
+  // Not reviewed, so Buddy has nothing to say.
   ["string", "He tied it with string.", "string", "cord"],
   ["marnivorous", "The marnivorous plant grew.", null, null],
   ["winged", "The winged horse landed.", null, null],
@@ -171,7 +229,7 @@ for (const [word, sentence, lemma, fragment] of sentences) {
 // Every example in the table should lead back to its own meaning.
 for (const [word, senses] of words) {
   for (const sense of senses) {
-    if (!new RegExp(`\\b${word}\\b`, "i").test(sense.example)) continue;
+    if (!new RegExp(`\\b${word}\\b`, "i").test(sense.example.replaceAll("’", "'"))) continue;
     const match = meaningIn(word, sense.example);
     if (match?.sense.definition === sense.definition) continue;
     failed += 1;
@@ -182,7 +240,7 @@ for (const [word, senses] of words) {
 // --- Clues only point at things that are really there -----------------------
 const clueCases = [
   ["string", undefined, null],
-  ["uncle", undefined, null],
+  ["uncle", undefined, /^It has two beats/],
   ["bring", undefined, null],
   ["dangerous", undefined, /danger/],
   ["jumping", { lemma: "jump" }, /‘jump’ first.*‘ing’/],
@@ -194,7 +252,9 @@ const clueCases = [
   ["knights", undefined, /‘k’ and the ‘gh’ are silent.*‘s’/],
   ["whispered", undefined, /‘whisper’ first/],
   ["went", { lemma: "go" }, null],
-  ["night", { sound: { letters: "igh", note: "‘igh’ spells the long ‘i’ sound here" } }, /^‘igh’ spells/],
+  ["don't", undefined, /letters are missing/],
+  ["fox's", { lemma: "fox" }, /‘fox’ first/],
+  ["fright", { sound: { letters: "igh", note: "‘igh’ spells the long ‘i’ sound here" } }, /^‘igh’ spells/],
 ];
 for (const [word, evidence, expected] of clueCases) {
   const clue = findWordClue(clues, word, evidence);

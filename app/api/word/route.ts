@@ -9,6 +9,7 @@ import {
   morphologyLabel,
   normalisePartOfSpeech,
   simplifyDefinition,
+  writtenForChildren,
 } from "@/lib/literacy/lexicon";
 import { lookupLocalLexicalWord } from "@/lib/literacy/local-lexical";
 import { lookupLexicalWord, type LexicalLookupBundle } from "@/lib/literacy/lexical-providers";
@@ -176,7 +177,9 @@ function storyWordAnswer(word: string, context: string, analysis: MorphologyAnal
   const morphology = lemma === word
     ? { ...analysis, lemma: word, form: null, confidence: "high" as const }
     : withDetectedLemma(analysis, lemma, safeMorphologyPartOfSpeech(partOfSpeech), form);
-  const surface = lookupLocalLexicalWord(word, context, "surface", partOfSpeech);
+  // A dog's lead is a noun that sounds like the verb, not like the metal.
+  const soundsAs = word === "lead" && /\bdog\b/.test(sense.definition) ? "verb" : partOfSpeech;
+  const surface = lookupLocalLexicalWord(word, context, "surface", soundsAs);
   const lemmaLookup = lemma === word ? null : lookupLocalLexicalWord(lemma, context, "lemma", partOfSpeech);
   const soundGuide = analyseWordSounds(word, surface.pronunciation.syllables, surface.pronunciation.ipa);
   const contextualExample = sentenceFromContext(context, word);
@@ -287,10 +290,11 @@ export async function GET(request: Request) {
     ];
 
     const hasLexicalEvidence = surface.recognised || Boolean(lemmaLookup?.recognised);
-    const chosen = chooseLexicalSense(candidates, context, morphology);
+    const childCandidates = candidates.filter(writtenForChildren);
+    const chosen = chooseLexicalSense(childCandidates, context, morphology);
     const deterministicMeaning = chosen ? simplifyDefinition(chosen.definition) : null;
     const contextualExample = sentenceFromContext(context, word);
-    const dictionaryExample = chosen?.example ?? candidates.find((item) => item.example)?.example ?? null;
+    const dictionaryExample = chosen?.example ?? null;
     const soundGuide = analyseWordSounds(
       word,
       surface.pronunciation.syllables,
@@ -355,7 +359,7 @@ export async function GET(request: Request) {
     const refineMeaning = shouldRefineMeaning({
       requestExplain,
       meaning: deterministicMeaning,
-      candidateCount: candidates.length,
+      candidateCount: childCandidates.length,
       context,
       example: dictionaryExample,
       source: chosen?.source ?? null,
@@ -388,7 +392,7 @@ export async function GET(request: Request) {
     const meaningCanBeRefined = modelWordFallbackEnabled() && (
       !deterministicMeaning
       || deterministicMeaning.length > 90
-      || (candidates.length > 1 && Boolean(context))
+      || (childCandidates.length > 1 && Boolean(context))
       || (!dictionaryExample && Boolean(context))
       || chosen?.source === "wiktionary"
     );

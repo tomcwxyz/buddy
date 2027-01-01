@@ -7,7 +7,7 @@ import { ReadingBuddyCursor } from "@/components/ReadingBuddyCursor";
 import { VoicePicker } from "@/components/VoicePicker";
 import { PressToTalk } from "@/components/PressToTalk";
 import { HelpDepthChoices, WordHelpSheet } from "@/components/WordHelpSheet";
-import { getWordSupport, helpText, type HelpDepth } from "@/lib/literacy/engine";
+import { NO_MEANING_YET, getWordSupport, helpText, type HelpDepth } from "@/lib/literacy/engine";
 import { evidenceFromLookup } from "@/lib/literacy/word-clues";
 import { recordLearningEvent } from "@/lib/learning/local-store";
 import {
@@ -239,7 +239,7 @@ export function ReadingCompanion() {
       ? lookup?.possibleSpelling
         ? `I'm not sure I read that right. Could it be “${lookup.possibleSpelling}”?`
         : "I'm not sure I read that word correctly. You can tap it again, or ask Buddy to check the word anyway."
-      : voiceReply ?? helpText(clueSupport, helpDepth, lookup?.meaning)
+      : voiceReply ?? helpText(clueSupport, helpDepth, lookup?.meaning, lookupState === "idle" || lookupState === "loading")
     : null;
 
   useEffect(() => {
@@ -1030,7 +1030,7 @@ export function ReadingCompanion() {
     if (needsExplanation) {
       const result = await requestMeaningExplanation();
       if (!result) {
-        setVoiceReply(checkedMeaning ?? "I couldn't get a reliable meaning just now. I can still say it or help with the spelling.");
+        setVoiceReply(checkedMeaning ?? NO_MEANING_YET);
         return;
       }
 
@@ -1057,7 +1057,7 @@ export function ReadingCompanion() {
       return;
     }
 
-    setVoiceReply("I couldn't get a reliable meaning just now. I can still say it or help with the spelling.");
+    setVoiceReply(NO_MEANING_YET);
   }
 
   function retrySelection() {

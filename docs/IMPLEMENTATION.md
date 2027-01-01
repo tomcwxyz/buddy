@@ -70,7 +70,7 @@ Buddy uses a layered resolver rather than asking a general model to invent liter
 7. **Grapheme/phoneme alignment** explains pronunciation data already obtained from lexical evidence; it does not predict canonical pronunciation from spelling alone.
 8. **Optional model fallback** is reserved for missing or overly complex meanings/examples and is not canonical phonics/pronunciation authority.
 
-WordNet is deliberately treated as broad **semantic evidence**, not automatically child-friendly copy. A technically correct WordNet gloss can still be too adult, abstract or contextually wrong for Buddy. Real failures should therefore become regression cases and, where appropriate, reviewed Buddy meanings.
+WordNet is deliberately treated as broad **semantic evidence**. Its definitions, and those of the online dictionaries, are never shown to a child (`writtenForChildren` in `lib/literacy/lexicon.ts`). A technically correct WordNet gloss can still be too adult, abstract or contextually wrong for Buddy. Real failures should therefore become regression cases and, where appropriate, reviewed Buddy meanings.
 
 Function words are a known gap in WordNet-style semantic databases. Buddy's curated/common-word layer remains important for conjunctions, determiners, prepositions and other reading vocabulary that children meet constantly.
 

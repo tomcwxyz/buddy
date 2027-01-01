@@ -41,13 +41,36 @@ const AFTER_NOUN = new Set([
   "a", "an", "and", "are", "as", "at", "but", "by", "can", "could", "did", "for", "from", "had", "has", "he", "in", "into", "is", "it", "of", "on", "or", "over", "said", "she", "so", "that", "the", "they", "to", "under", "was", "went", "were", "when", "who", "will", "with", "would",
 ]);
 
+// Words that start a new thing, so the word before them is often a preposition:
+// “round the tree”, “past our house”.
+const STARTS_A_THING = new Set(["a", "an", "the", "his", "her", "its", "my", "our", "their", "your", "this", "that", "them", "him", "it", "us", "me", "you"]);
+
+// After “since”, these begin a whole idea: “since it is your birthday”.
+const STARTS_A_SENTENCE = new Set(["it", "you"]);
+
+// “I don’t feel well”: the word describes someone, not how a thing is done.
+const SENSES = new Set(["feel", "feels", "feeling", "felt", "look", "looks", "looked", "seem", "seems", "get", "got"]);
+
 // A few printed words are two different words. Most sentences show which.
 const LOOKALIKES: Array<{ word: string; pattern: RegExp; lemma: string; partOfSpeech?: string }> = [
   { word: "left", pattern: /\bleft (?:hand|foot|side|arm|leg|ear|eye|shoulder|or right|and right)\b/, lemma: "left", partOfSpeech: "adjective" },
   { word: "left", pattern: /\b(?:turn|turns|turned|turning|go|bear|keep|look|looked|looking|right and|right or|the|your|my|his|her|their|to) left\b/, lemma: "left", partOfSpeech: "noun" },
   { word: "left", pattern: /\bleft\b/, lemma: "leave" },
   { word: "leaves", pattern: /^(?!.*\b(?:the|these|those|some|its|their|of|and|\w+(?:en|y|own|ed)) (?:\w+ )?leaves\b).*\bleaves (?:the|his|her|my|me|him|it|us|them|home|early|at|for|a)\b/, lemma: "leave" },
+  { word: "lives", pattern: /\b(?:their|our|your|nine|own) (?:\w+ )?lives\b/, lemma: "life" },
+  { word: "lay", pattern: /\blay (?:(?:an?|her|his|its|the|their|some|more|two|three) )?(?:\w+ )?(?:eggs?|down the|down his|down her)\b/, lemma: "lay" },
+  { word: "lay", pattern: /\blay (?:the|his|her|it|them|your|my) (?:\w+ ){0,2}(?:on|in|down|by|beside)\b/, lemma: "lay" },
+  { word: "thought", pattern: /\b(?:a|the|another|this|that) (?:(?:funny|happy|sad|sudden|new|terrible|horrible|good|nice|scary|strange|clever|lovely) )?thought\b/, lemma: "thought" },
+  { word: "work", pattern: /\b(?:at|from|for|her|his|their|my|your|hard) work\b|\b(?:go|goes|going|went|off|walks?|walked|drives?|drove|back|late) to work\b/, lemma: "work", partOfSpeech: "noun" },
+  { word: "hope", pattern: /\b(?:had|have|no|some|of|still|was|lost|any) hope\b/, lemma: "hope", partOfSpeech: "noun" },
+  { word: "wound", pattern: /\bwound (?:up|down|around|round|through|its|along|across|between|his|her|the)\b/, lemma: "wind" },
+  { word: "used", pattern: /\bused to\b/, lemma: "used" },
+  { word: "used", pattern: /\bused\b/, lemma: "use" },
+  { word: "close", pattern: /\bclose (?:to|by|behind|together|enough|friends?)\b/, lemma: "close", partOfSpeech: "adjective" },
+  { word: "that", pattern: /\bthat (?:he|she|they|it|we|i|you|the|there|nobody|everyone)\b/, lemma: "that", partOfSpeech: "conjunction" },
   { word: "rose", pattern: /\b(?:red|white|pink|yellow|wild|single|black|golden|beautiful|dried) rose\b/, lemma: "rose" },
+  { word: "orange", pattern: /\borange (?!(?:and|is|was|in|on|from|juice|tree|trees|peel|for|to|with|the|a|fell|rolled|or|had|as|at|but|then)\b)[a-z]+/, lemma: "orange", partOfSpeech: "adjective" },
+  { word: "right", pattern: /\bright (?:across|over|through|into|up|down|round|around|behind|beside|next|in front|under|past|to the|at the|off|out|away|now|here|there)\b/, lemma: "right", partOfSpeech: "adverb" },
   { word: "felt", pattern: /\b(?:of|with) (?:\w+ )?felt\b/, lemma: "felt" },
   { word: "bit", pattern: /\b(?:little|tiny|small|a|every) bit\b/, lemma: "bit" },
 ];
@@ -85,6 +108,13 @@ function proposalFits(form: string | null, senses: StorySense[], reason: string)
 function extraProposals(word: string): Array<StoryLemmaProposal & { kind: "adjective" | "any" }> {
   const possessive = word.match(/^(.+)'s$/)?.[1];
   if (possessive) return [{ lemma: possessive, form: null, reason: "suffix", kind: "any" }];
+
+  // “loudly” is loud, and “easily” is easy.
+  const manner = word.match(/^(.{3,})ly$/)?.[1];
+  if (manner) {
+    return [manner.replace(/i$/, "y"), manner, `${manner}e`, `${manner}le`]
+      .map((lemma) => ({ lemma, form: null, reason: "suffix", kind: "adjective" as const }));
+  }
 
   const comparison = word.match(/^(.+?)(er|est)$/);
   if (!comparison) return [];
@@ -136,6 +166,9 @@ export function findStoryWord(
   const before = index > 0 ? tokens[index - 1] : null;
   const after = index >= 0 ? tokens[index + 1] ?? null : null;
   const own = words.get(word) ?? [];
+  if (own.some((sense) => sense.partOfSpeech === "interjection") && new RegExp(`(?:^|[.!?“‘"])\\s*${word},`, "i").test(context)) {
+    return { lemma: word, form: null, sense: own.find((sense) => sense.partOfSpeech === "interjection")! };
+  }
   const pick = (lemma: string, form: string | null, senses: StorySense[], kind: string | null): StoryMatch => ({
     lemma,
     form,
@@ -149,7 +182,8 @@ export function findStoryWord(
     if (senses) return pick(lookalike.lemma, form, senses, lookalike.partOfSpeech ?? (lookalike.lemma === word ? null : "verb"));
   }
 
-  const irregular = proposals.find((item) => item.reason === "irregular" && words.has(item.lemma));
+  // “was” and “are” have meanings of their own, clearer than the one for “be”.
+  const irregular = proposals.find((item) => item.reason === "irregular" && words.has(item.lemma) && !(item.lemma === "be" && own.length > 0));
   if (irregular) {
     const describes = Boolean(before && DESCRIBES.has(before)) && own.some((sense) => sense.partOfSpeech === "adjective");
     if (own.length === 0 || (partOfSpeech !== "noun" && !describes)) {
@@ -164,6 +198,17 @@ export function findStoryWord(
     if (before === "her" && index > 1 && CAUSES.has(tokens[index - 2]) && has("verb")) kind = "verb";
     else if (has("adjective") && partOfSpeech === "noun" && after && !AFTER_NOUN.has(after) && !after.endsWith("ed")) kind = "adjective";
     else if (has("adjective") && before && ((DESCRIBES.has(before) && tokens[index - 2] !== "there") || (["so", "too", "very"].includes(before) && !has("adverb")))) kind = "adjective";
+    if (!partOfSpeech) {
+      if (has("preposition") && after && STARTS_A_THING.has(after) && !(has("conjunction") && STARTS_A_SENTENCE.has(after))) kind = "preposition";
+      else if (has("adverb") && has("adjective") && kind !== "adjective" && !(before && SENSES.has(before)) && (!after || AFTER_NOUN.has(after))) kind = "adverb";
+    }
+    if (has("pronoun") && has("determiner")) kind = !after || AFTER_NOUN.has(after) ? "pronoun" : "determiner";
+
+    // “She was building a den” is build, not a building.
+    const doing = partOfSpeech === "verb" && word.endsWith("ing") && !has("verb") && !has("adjective")
+      ? proposals.find((item) => item.reason === "suffix" && words.get(item.lemma)?.some((sense) => sense.partOfSpeech === "verb"))
+      : undefined;
+    if (doing) return pick(doing.lemma, doing.form, words.get(doing.lemma)!, "verb");
     return pick(word, null, own, kind);
   }
 
@@ -176,7 +221,7 @@ export function findStoryWord(
   if (regular) return pick(regular.item.lemma, regular.item.form, regular.senses, partOfSpeech);
 
   for (const extra of extraProposals(word)) {
-    const senses = (words.get(extra.lemma) ?? []).filter((sense) => extra.kind === "any" ? sense.partOfSpeech === "noun" : sense.partOfSpeech === "adjective");
+    const senses = (words.get(extra.lemma) ?? []).filter((sense) => extra.kind === "any" ? ["noun", "pronoun"].includes(sense.partOfSpeech) : ["adjective", "adverb"].includes(sense.partOfSpeech));
     if (senses.length > 0) return pick(extra.lemma, extra.form, senses, null);
   }
 

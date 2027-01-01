@@ -10,6 +10,7 @@ const PAGE_LINES = [
   "she came near. She could not",
   "explain it, although she tried.",
   "It was a dangerous plant.",
+  "The peninsula was quiet.",
 ];
 
 /** Stand in for the camera with a clearly printed page. */
@@ -136,4 +137,20 @@ test("a word on the page gets its story meaning and a clue that fits it", async 
   await expect(sheet.getByText("It means more than one ‘leaf’.")).toBeInViewport();
   await sheet.getByRole("button", { name: "Tell me" }).click();
   await expect(sheet.getByText("A flat, usually green part of a plant or tree.")).toBeInViewport();
+});
+
+test("Buddy says so when it has no child-friendly meaning, and still gives a clue", async ({ page }) => {
+  await showPrintedPage(page);
+  await takePhoto(page);
+
+  const word = page.getByRole("button", { name: /^Choose peninsula/i });
+  await expect(word).toBeVisible({ timeout: 45_000 });
+  await word.click();
+
+  const sheet = page.locator(".word-sheet");
+  await expect(sheet.getByRole("button", { name: "Say it" })).toBeInViewport();
+  await sheet.getByRole("button", { name: "Give me a clue" }).click();
+  await expect(sheet.getByText("It has four beats.")).toBeInViewport();
+  await sheet.getByRole("button", { name: "Tell me" }).click();
+  await expect(sheet.getByText("I don’t have a good meaning for this one yet.")).toBeInViewport();
 });
